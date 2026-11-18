@@ -11,6 +11,8 @@ ENABLE_GEMINI="${ENABLE_GEMINI:-true}"
 ENABLE_CLAUDE="${ENABLE_CLAUDE:-true}"
 ENABLE_OPENCODE="${ENABLE_OPENCODE:-true}"
 ENABLE_PI="${ENABLE_PI:-true}"
+ENABLE_GIT="${ENABLE_GIT:-true}"
+ENABLE_JJ="${ENABLE_JJ:-true}"
 PI_PROTECT_SETTINGS="${PI_PROTECT_SETTINGS:-true}"
 PI_WRITABLE_PATHS="${PI_WRITABLE_PATHS:-agent/history,agent/sessions}"
 
@@ -228,6 +230,68 @@ setup_pi_protected() {
     echo "[personal-customizations] Protected ~/.pi configured successfully."
 }
 
+# Copy user-level Git configuration (~/.gitconfig and ~/.config/git) from staged host copy
+setup_git_config() {
+    local RO_DIR="${VAR_DIR}/ro-git"
+
+    echo "[personal-customizations] Configuring user-level Git configuration..."
+
+    if [ -f "${RO_DIR}/.gitconfig" ]; then
+        cp -f "${RO_DIR}/.gitconfig" "${TARGET_HOME}/.gitconfig" 2>/dev/null || true
+        chown "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.gitconfig" 2>/dev/null || true
+        chmod 644 "${TARGET_HOME}/.gitconfig" 2>/dev/null || true
+
+        if [ "${TARGET_HOME}" != "/root" ]; then
+            mkdir -p /root
+            cp -f "${RO_DIR}/.gitconfig" /root/.gitconfig 2>/dev/null || true
+            chmod 644 /root/.gitconfig 2>/dev/null || true
+        fi
+    fi
+
+    if [ -d "${RO_DIR}/.config/git" ] && [ -n "$(ls -A "${RO_DIR}/.config/git" 2>/dev/null)" ]; then
+        mkdir -p "${TARGET_HOME}/.config/git"
+        cp -rf "${RO_DIR}/.config/git/." "${TARGET_HOME}/.config/git/" 2>/dev/null || true
+        chown "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.config" 2>/dev/null || true
+        chown -R "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.config/git" 2>/dev/null || true
+
+        if [ "${TARGET_HOME}" != "/root" ]; then
+            mkdir -p /root/.config/git
+            cp -rf "${RO_DIR}/.config/git/." /root/.config/git/ 2>/dev/null || true
+        fi
+    fi
+}
+
+# Copy user-level Jujutsu configuration (~/.config/jj and ~/.jjconfig.toml) from staged host copy
+setup_jj_config() {
+    local RO_DIR="${VAR_DIR}/ro-jj"
+
+    echo "[personal-customizations] Configuring user-level Jujutsu (jj) configuration..."
+
+    mkdir -p "${TARGET_HOME}/.config/jj"
+    if [ -d "${RO_DIR}/.config/jj" ] && [ -n "$(ls -A "${RO_DIR}/.config/jj" 2>/dev/null)" ]; then
+        cp -rf "${RO_DIR}/.config/jj/." "${TARGET_HOME}/.config/jj/" 2>/dev/null || true
+    fi
+    chown "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.config" 2>/dev/null || true
+    chown -R "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.config/jj" 2>/dev/null || true
+
+    if [ -f "${RO_DIR}/.jjconfig.toml" ]; then
+        cp -f "${RO_DIR}/.jjconfig.toml" "${TARGET_HOME}/.jjconfig.toml" 2>/dev/null || true
+        chown "${TARGET_UID}:${TARGET_GID}" "${TARGET_HOME}/.jjconfig.toml" 2>/dev/null || true
+        chmod 644 "${TARGET_HOME}/.jjconfig.toml" 2>/dev/null || true
+    fi
+
+    if [ "${TARGET_HOME}" != "/root" ]; then
+        mkdir -p /root/.config/jj
+        if [ -d "${RO_DIR}/.config/jj" ] && [ -n "$(ls -A "${RO_DIR}/.config/jj" 2>/dev/null)" ]; then
+            cp -rf "${RO_DIR}/.config/jj/." /root/.config/jj/ 2>/dev/null || true
+        fi
+        if [ -f "${RO_DIR}/.jjconfig.toml" ]; then
+            cp -f "${RO_DIR}/.jjconfig.toml" /root/.jjconfig.toml 2>/dev/null || true
+            chmod 644 /root/.jjconfig.toml 2>/dev/null || true
+        fi
+    fi
+}
+
 # If running as non-root and sudo is available, elevate to perform mounts
 if [ "$(id -u)" -ne 0 ]; then
     if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
@@ -267,6 +331,28 @@ else
             mount -o remount,ro,bind "${VAR_DIR}/ro-pi" 2>/dev/null || true
         fi
 
+        if [ "${ENABLE_GIT}" = "true" ]; then
+            mkdir -p "${VAR_DIR}/ro-git"
+            if [ -f "${HOST_HOME}/.gitconfig" ]; then
+                cp -fL "${HOST_HOME}/.gitconfig" "${VAR_DIR}/ro-git/.gitconfig" 2>/dev/null || true
+            fi
+            if [ -d "${HOST_HOME}/.config/git" ]; then
+                mkdir -p "${VAR_DIR}/ro-git/.config/git"
+                cp -rfL "${HOST_HOME}/.config/git/." "${VAR_DIR}/ro-git/.config/git/" 2>/dev/null || true
+            fi
+        fi
+
+        if [ "${ENABLE_JJ}" = "true" ]; then
+            mkdir -p "${VAR_DIR}/ro-jj"
+            if [ -d "${HOST_HOME}/.config/jj" ]; then
+                mkdir -p "${VAR_DIR}/ro-jj/.config/jj"
+                cp -rfL "${HOST_HOME}/.config/jj/." "${VAR_DIR}/ro-jj/.config/jj/" 2>/dev/null || true
+            fi
+            if [ -f "${HOST_HOME}/.jjconfig.toml" ]; then
+                cp -fL "${HOST_HOME}/.jjconfig.toml" "${VAR_DIR}/ro-jj/.jjconfig.toml" 2>/dev/null || true
+            fi
+        fi
+
         # Immediately unmount host-home so no extraneous host files remain in container
         if mountpoint -q "${HOST_HOME}" 2>/dev/null; then
             umount -l "${HOST_HOME}" 2>/dev/null || true
@@ -293,6 +379,14 @@ else
         else
             setup_overlay "pi"
         fi
+    fi
+
+    if [ "${ENABLE_GIT}" = "true" ]; then
+        setup_git_config
+    fi
+
+    if [ "${ENABLE_JJ}" = "true" ]; then
+        setup_jj_config
     fi
 fi
 

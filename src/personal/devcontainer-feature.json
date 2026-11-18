@@ -1,8 +1,8 @@
 {
   "id": "personal",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "name": "Personal Customizations",
-  "description": "Installs personal customizations with overlay mounts for ~/.gemini, ~/.claude, ~/.config/opencode, and ~/.pi (read-only host credentials and persistent named volumes across rebuilds, with selective write protection for pi.dev settings).",
+  "description": "Installs personal customizations with overlay mounts for ~/.gemini, ~/.claude, ~/.config/opencode, and ~/.pi (read-only host credentials and persistent named volumes across rebuilds, with selective write protection for pi.dev settings), plus copies of user-level Git and Jujutsu (jj) configuration from the host.",
   "keywords": [
     "personal",
     "customizations",
@@ -13,6 +13,9 @@
     "antigravity",
     "pi",
     "pi.dev",
+    "git",
+    "jj",
+    "jujutsu",
     "overlay",
     "volume"
   ],
@@ -36,6 +39,16 @@
       "type": "boolean",
       "default": true,
       "description": "Enable ~/.pi overlay mount"
+    },
+    "enableGit": {
+      "type": "boolean",
+      "default": true,
+      "description": "Copy user-level Git configuration (~/.gitconfig and ~/.config/git) from the host"
+    },
+    "enableJj": {
+      "type": "boolean",
+      "default": true,
+      "description": "Copy user-level Jujutsu configuration (~/.config/jj and ~/.jjconfig.toml) from the host"
     },
     "piProtectSettings": {
       "type": "boolean",

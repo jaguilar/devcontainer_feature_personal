@@ -50,6 +50,21 @@ check "user ~/.gemini exists" test -d "${TARGET_HOME}/.gemini"
 check "user ~/.claude exists" test -d "${TARGET_HOME}/.claude"
 check "user ~/.config/opencode exists" test -d "${TARGET_HOME}/.config/opencode"
 check "user ~/.pi exists" test -d "${TARGET_HOME}/.pi"
+check "user ~/.config/jj exists" test -d "${TARGET_HOME}/.config/jj"
+
+if [ -f "/var/lib/devcontainer-personal/ro-git/.gitconfig" ]; then
+    check "user ~/.gitconfig copied from host" test -f "${TARGET_HOME}/.gitconfig"
+fi
+
+if [ -f "/var/lib/devcontainer-personal/ro-jj/.config/jj/config.toml" ]; then
+    check "user ~/.config/jj/config.toml copied from host" test -f "${TARGET_HOME}/.config/jj/config.toml"
+fi
+
+JJ_TEST_FILE="${TARGET_HOME}/.config/jj/test_jj_write.toml"
+touch "${JJ_TEST_FILE}"
+echo '# test jj config write' > "${JJ_TEST_FILE}"
+check "writes to ~/.config/jj succeed" test -f "${JJ_TEST_FILE}"
+rm -f "${JJ_TEST_FILE}"
 
 # 4. Verify Claude and OpenCode writeability
 CLAUDE_TEST_FILE="${TARGET_HOME}/.claude/test_claude_write.txt"
