@@ -13,17 +13,20 @@ INSTALL_GEMINI="${GEMINI:-true}"
 INSTALL_CLAUDE="${CLAUDE:-true}"
 INSTALL_OPENCODE="${OPENCODE:-true}"
 INSTALL_PI="${PI:-true}"
+INSTALL_CODEX="${CODEX:-true}"
 
 GEMINI_VERSION="${GEMINIVERSION:-${GEMINI_VERSION:-latest}}"
 CLAUDE_VERSION="${CLAUDEVERSION:-${CLAUDE_VERSION:-latest}}"
 OPENCODE_VERSION="${OPENCODEVERSION:-${OPENCODE_VERSION:-latest}}"
 PI_VERSION="${PIVERSION:-${PI_VERSION:-latest}}"
+CODEX_VERSION="${CODEXVERSION:-${CODEX_VERSION:-latest}}"
 
 echo "Configured settings:"
 echo "  Install Gemini:   ${INSTALL_GEMINI} (version: ${GEMINI_VERSION})"
 echo "  Install Claude:   ${INSTALL_CLAUDE} (version: ${CLAUDE_VERSION})"
 echo "  Install OpenCode: ${INSTALL_OPENCODE} (version: ${OPENCODE_VERSION})"
 echo "  Install Pi.dev:   ${INSTALL_PI} (version: ${PI_VERSION})"
+echo "  Install Codex:    ${INSTALL_CODEX} (version: ${CODEX_VERSION})"
 
 # Ensure NVM / Node / npm are available in environment
 export NVM_DIR="${NVM_DIR:-/usr/local/share/nvm}"
@@ -113,6 +116,16 @@ if [ "${INSTALL_PI}" = "true" ]; then
     if [ -f /usr/local/bin/pi ] && [ ! -e /usr/local/bin/pi.dev ]; then
         ln -sf /usr/local/bin/pi /usr/local/bin/pi.dev
     fi
+fi
+
+# 5. OpenAI Codex CLI
+if [ "${INSTALL_CODEX}" = "true" ]; then
+    PKG="$(resolve_pkg "@openai/codex" "${CODEX_VERSION}")"
+    echo "Installing OpenAI Codex CLI (${PKG})..."
+    npm install -g "${PKG}"
+    symlink_to_usr_local_bin codex
+    install -d -m 0700 -o "${_REMOTE_USER:-root}" /var/lib/ai-clis/codex
+    install -D -m 0755 setup-codex.sh /usr/local/share/ai-clis/setup-codex.sh
 fi
 
 echo "=================================================="

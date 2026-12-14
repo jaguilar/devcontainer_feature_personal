@@ -13,6 +13,10 @@ Installs popular AI coding CLIs:
 - **Claude Code**: `@anthropic-ai/claude-code` (`claude`), depending on official `ghcr.io/anthropics/devcontainer-features/claude-code:1`
 - **OpenCode**: `opencode-ai` (`opencode`)
 - **Pi.dev**: `@earendil-works/pi-coding-agent` (`pi`, `pi.dev`)
+- **OpenAI Codex**: `@openai/codex` (`codex`)
+
+Codex is enabled by default. Set `codexVersion` to pin a version or `codex` to `false` to skip installation.
+Each devcontainer gets its own persistent Docker volume for `~/.codex`. Sign in once inside the container. Rebuilds reuse the volume without copying anything from the host.
 
 This feature automatically depends on the official Node.js devcontainer feature (`ghcr.io/devcontainers/features/node:1`) and the official Anthropic Claude Code feature (`ghcr.io/anthropics/devcontainer-features/claude-code:1`).
 

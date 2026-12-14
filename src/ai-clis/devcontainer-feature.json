@@ -1,8 +1,8 @@
 {
   "id": "ai-clis",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "AI CLIs",
-  "description": "Installs popular AI coding CLIs: Gemini, Claude Code, OpenCode, and Pi.dev.",
+  "description": "Installs popular AI coding CLIs: Gemini, Claude Code, OpenCode, Pi.dev, and OpenAI Codex.",
   "keywords": [
     "ai",
     "cli",
@@ -10,7 +10,8 @@
     "claude",
     "opencode",
     "pi",
-    "pi.dev"
+    "pi.dev",
+    "codex"
   ],
   "options": {
     "gemini": {
@@ -52,6 +53,16 @@
       "type": "string",
       "default": "latest",
       "description": "Version of @earendil-works/pi-coding-agent to install"
+    },
+    "codex": {
+      "type": "boolean",
+      "default": true,
+      "description": "Install OpenAI Codex CLI (@openai/codex)"
+    },
+    "codexVersion": {
+      "type": "string",
+      "default": "latest",
+      "description": "Version of @openai/codex to install"
     }
   },
   "dependsOn": {
@@ -61,6 +72,13 @@
   "installsAfter": [
     "ghcr.io/devcontainers/features/node",
     "ghcr.io/anthropics/devcontainer-features/claude-code"
-  ]
+  ],
+  "mounts": [
+    {
+      "source": "devcontainer-ai-clis-codex-${devcontainerId}",
+      "target": "/var/lib/ai-clis/codex",
+      "type": "volume"
+    }
+  ],
+  "onCreateCommand": "if [ -x /usr/local/share/ai-clis/setup-codex.sh ]; then /usr/local/share/ai-clis/setup-codex.sh; fi"
 }
-

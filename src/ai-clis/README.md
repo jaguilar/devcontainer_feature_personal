@@ -1,7 +1,7 @@
 
 # AI CLIs (ai-clis)
 
-Installs popular AI coding CLIs: Gemini, Claude Code, OpenCode, and Pi.dev.
+Installs popular AI coding CLIs: Gemini, Claude Code, OpenCode, Pi.dev, and OpenAI Codex.
 
 ## Example Usage
 
@@ -23,8 +23,14 @@ Installs popular AI coding CLIs: Gemini, Claude Code, OpenCode, and Pi.dev.
 | opencodeVersion | Version of opencode-ai to install | string | latest |
 | pi | Install pi.dev CLI (@earendil-works/pi-coding-agent) | boolean | true |
 | piVersion | Version of @earendil-works/pi-coding-agent to install | string | latest |
+| codex | Install OpenAI Codex CLI (@openai/codex) | boolean | true |
+| codexVersion | Version of @openai/codex to install | string | latest |
 
+## Codex storage
 
+Sign in inside the devcontainer. The feature links `~/.codex` to the Docker volume
+`devcontainer-ai-clis-codex-${devcontainerId}`. It persists across rebuilds of
+the same devcontainer and starts empty for a new ID. No host files are copied.
 
 ---
 

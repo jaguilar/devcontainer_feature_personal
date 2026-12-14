@@ -43,5 +43,8 @@ check "claude CLI is executable" sh -c "claude --version || claude --help"
 check "opencode CLI is executable" sh -c "opencode --version || opencode --help"
 check "pi CLI is executable" sh -c "pi --version || pi --help"
 
-reportResults
+check "Codex CLI is executable" codex --version
+check "Codex home uses the volume" test "$HOME/.codex" -ef /var/lib/ai-clis/codex
+check "Codex home is writable" test -w "$HOME/.codex"
 
+reportResults
