@@ -32,6 +32,7 @@ Sign in inside the devcontainer. The feature links `~/.codex` to the Docker volu
 `devcontainer-ai-clis-codex-${devcontainerId}`. It persists across rebuilds of
 the same devcontainer and starts empty for a new ID. No host files are copied.
 
+
 ---
 
 _Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/jaguilar/devcontainer_feature_personal/blob/main/src/ai-clis/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
